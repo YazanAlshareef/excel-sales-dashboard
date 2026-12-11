@@ -32,6 +32,7 @@ def formulas(wb):
 def names_in(formula):
     """Bare identifiers in a formula: defined names, not functions, cells, columns or sheets."""
     f = re.sub(r'"[^"]*"', '""', formula)  # drop string literals
+    f = re.sub(r"'[^']*'!", "S!", f)  # drop quoted sheet names like 'Cleaning Log'!
     f = re.sub(FUNCTIONS, "(", f)
     found = re.findall(r"(?<![A-Za-z0-9_$!.])([A-Za-z_][A-Za-z0-9_.]*)(?![A-Za-z0-9_!])", f)
     return {t for t in found if not re.fullmatch(r"\$?[A-Z]{1,3}\$?\d*", t) and t not in ("TRUE", "FALSE")}
@@ -76,10 +77,11 @@ def test_dashboard_dropdowns_and_charts(wb):
     lists = sorted(dv.formula1 for dv in ws.data_validations.dataValidation)
     assert lists == ["=lstCountry", "=lstCust", "=lstMetric", "=lstMonth"]
     assert all(f[1:] in wb.defined_names for f in lists)
-    assert len(ws._charts) == 4
+    assert len(ws._charts) == 4  # openpyxl has no public chart list
 
 
 def test_name_parser():
     assert names_in('=SUMIFS(cRevenue,cType,"Sale",cCountry,CritCountry)') == {"cRevenue", "cType", "cCountry", "CritCountry"}
     assert names_in("=COUNTA(Raw!A:A)-1") == set()
+    assert names_in("=COUNTA('Cleaning Log'!A:A)") == set()
     assert names_in("=INDEX($B$6:$B$20,MATCH($B$40,$A$6:$A$20,0))") == set()
