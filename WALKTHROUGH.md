@@ -53,7 +53,7 @@ Why two stages: openpyxl writes formulas and charts, but not dynamic-array formu
 
 Sheet order in the file: Dashboard, Summary, Clean, Cleaning Log, Raw, Calc, Lists, Modern Functions.
 
-- **Dashboard**: four yellow dropdown cells (Country, Month, Customer type, Metric), six KPI cards, four charts. All numbers are `SUMIFS` formulas over named ranges.
+- **Dashboard**: four yellow dropdown cells (Country, Month, Customer type, Metric), six KPI cards, four charts. The numbers are `SUMIFS` formulas over named ranges, except Avg order value and Return rate, which divide one card by another.
 - **Summary**: unfiltered tables by month, by country and by customer type, plus a country lookup. The lookup uses `INDEX`/`MATCH`.
 - **Clean**: the cleaned rows as the table `tblClean`. Columns A to I are values; J to N (Type, Revenue, Month, CustType, OrderFlag) are formulas.
 - **Cleaning Log**: one row per change, plus the rule table with counts and a check that Raw minus removed rows equals Clean.

@@ -84,7 +84,7 @@ Return invoices (InvoiceNo starts with C) stay in the data with `Type = Return`.
 
 Live, so they recalculate when you change a dropdown or a Clean row:
 - Clean columns J to N: Type, Revenue, Month, CustType, OrderFlag.
-- Every KPI card on the Dashboard. These are `SUMIFS` over named ranges.
+- Every KPI card on the Dashboard. Four are `SUMIFS` over named ranges; Avg order value (sales revenue / orders) and Return rate (returns / sales revenue) are ratios of those cards.
 - The Summary tables and country lookup (`INDEX`/`MATCH`), the Calc helper tables with their top-N rankings (`LARGE` + `INDEX`/`MATCH`), and the Cleaning Log counts.
 - The Modern Functions sheet.
 
@@ -135,6 +135,7 @@ Not verified: LibreOffice, Excel for Mac, Excel for the web, older Excel version
 - It is a sample of 400 invoices, not the full dataset. About 84% of net revenue comes from the United Kingdom and some countries have one order, so the country rankings are noisy.
 - Dates run from 2010-12 to 2011-12. December 2011 is a partial month.
 - The Month dropdown changes the KPI cards, the top 10 products and the top countries. The two monthly charts always show every month, but they do respond to Country and Customer type.
+- The top countries chart ignores the Country dropdown and always leaves out the United Kingdom. It responds to Month and Customer type.
 - The Metric dropdown (Revenue or Units) changes only the top products and top countries charts.
 - The Summary sheet ignores the dropdowns.
 - Older Excel (2019 and earlier) shows `#NAME?` on the Modern Functions sheet. Nothing else uses those functions.
