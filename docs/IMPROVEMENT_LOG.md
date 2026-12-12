@@ -42,3 +42,15 @@ Diagrams live on the docs/diagrams branch, in docs/diagrams/ (build-flow.md, cle
 ### Status
 
 All branches are local and await the owner's approval. Nothing is pushed or merged.
+
+## 2026-12-12, status update
+
+The three cycle 1 changes above (rule-count test, truncation length in the README, prepare_data usage message) are on main.
+
+| Backlog item | Status |
+|---|---|
+| 1. finish_in_excel.py saves even when its error scan finds errors | Open: needs desktop Excel to check |
+| 2. Zero-value rows in the top 10 and top countries under narrow filters | Open: needs Excel to check |
+| 3. Nothing checked the built workbook | Done in #5: tests/test_workbook.py checks sheets, row counts, defined names, dropdowns and charts |
+| 4. Docs said every KPI is a SUMIFS | Done in #6 |
+| 5. README did not say the top countries chart ignores the Country dropdown | Done in #6 |
