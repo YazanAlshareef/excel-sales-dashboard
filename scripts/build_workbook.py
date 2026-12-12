@@ -411,14 +411,13 @@ def build_dashboard(ws_dash):
 
 
 def style_bar(ch, title, w=15.2, h=7.4):
-        ch.title = title
-        ch.legend = None
-        ch.width, ch.height = w, h
-        ch.x_axis.delete = False
-        ch.y_axis.delete = False
-        ch.y_axis.number_format = "#,##0"
-        ch.series[0].graphicalProperties.solidFill = "2F5597"
-
+    ch.title = title
+    ch.legend = None
+    ch.width, ch.height = w, h
+    ch.x_axis.delete = False
+    ch.y_axis.delete = False
+    ch.y_axis.number_format = "#,##0"
+    ch.series[0].graphicalProperties.solidFill = "2F5597"
 
 
 def build_charts(ws, ws_calc, m_last, NC):
