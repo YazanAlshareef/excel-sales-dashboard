@@ -52,7 +52,7 @@ def test_row_counts_match_cleaning(wb):
 
 def test_every_name_used_in_a_formula_is_defined(wb):
     defined = set(wb.defined_names.keys())
-    used = {}
+    used: dict[str, str] = {}
     for sheet, cell, f in formulas(wb):
         for n in names_in(f):
             used.setdefault(n, f"{sheet}!{cell}")

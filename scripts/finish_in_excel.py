@@ -15,7 +15,7 @@ ERR_VALUES = {-2146826281: "#DIV/0!", -2146826246: "#N/A", -2146826259: "#NAME?"
 
 
 def scan_errors(wb):
-    found = {}
+    found: dict[tuple[str, str], list[str]] = {}
     for ws in wb.Worksheets:
         used = ws.UsedRange
         vals = used.Value2
