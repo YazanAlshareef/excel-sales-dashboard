@@ -65,10 +65,10 @@ def load_data():
 def make_workbook():
     """Empty workbook with Arial as the default font and the seven sheets in tab order."""
     wb = Workbook()
-    wb._fonts = IndexedList([f_norm])  # make Arial the default font for every cell
-    wb._named_styles["Normal"].font = f_norm
+    wb._fonts = IndexedList([f_norm])  # type: ignore[attr-defined]  # make Arial the default font for every cell
+    wb._named_styles["Normal"].font = f_norm  # type: ignore[attr-defined]
 
-    ws_dash = wb.active
+    ws_dash = wb.worksheets[0]
     ws_dash.title = "Dashboard"
     ws_sum = wb.create_sheet("Summary")
     ws_clean = wb.create_sheet("Clean")
@@ -449,7 +449,7 @@ def build_charts(ws, ws_calc, m_last, NC):
     ch4 = LineChart()
     ch4.add_data(Reference(ws_calc, min_col=3, min_row=HR, max_row=m_last), titles_from_data=True)
     ch4.set_categories(Reference(ws_calc, min_col=1, min_row=HR + 1, max_row=m_last))
-    ch4.title, ch4.legend, ch4.width, ch4.height = "Orders by month", None, 15.2, 7.4
+    ch4.title, ch4.legend, ch4.width, ch4.height = "Orders by month", None, 15.2, 7.4  # type: ignore[assignment]
     ch4.x_axis.delete = False
     ch4.y_axis.delete = False
     ch4.series[0].graphicalProperties.line.solidFill = "C55A11"
