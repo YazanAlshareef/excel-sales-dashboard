@@ -14,6 +14,9 @@ import pandas as pd
 from cleaning import COLS8, RULES, REMOVE_RULES, clean, load_raw
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart.label import DataLabelList
+from openpyxl.chart.shapes import GraphicalProperties
+from openpyxl.drawing.line import LineProperties
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter as L
 from openpyxl.utils.indexed_list import IndexedList
@@ -410,14 +413,31 @@ def build_dashboard(ws_dash):
         ws.row_dimensions[r].height = 15  # fixed so charts (7.4 cm tall) never overlap
 
 
-def style_bar(ch, title, w=15.2, h=7.4):
+GRID = "D9D9D9"
+
+
+def quiet_axes(ch):
+    """Light grey gridlines and a title that sits above the plot, not on top of it."""
+    ch.title.overlay = False
+    ch.y_axis.majorGridlines.spPr = GraphicalProperties(ln=LineProperties(solidFill=GRID, w=6350))
+    ch.x_axis.majorGridlines = None
+
+
+def style_bar(ch, title, colour="2F5597", w=15.2, h=7.4, labels=False):
     ch.title = title
     ch.legend = None
     ch.width, ch.height = w, h
+    ch.gapWidth = 55
     ch.x_axis.delete = False
     ch.y_axis.delete = False
     ch.y_axis.number_format = "#,##0"
-    ch.series[0].graphicalProperties.solidFill = "2F5597"
+    ch.series[0].graphicalProperties.solidFill = colour
+    quiet_axes(ch)
+    if labels:
+        ch.dataLabels = DataLabelList()
+        ch.dataLabels.showVal = True
+        ch.dataLabels.showSerName = ch.dataLabels.showCatName = ch.dataLabels.showLegendKey = False
+        ch.dataLabels.numFmt = "#,##0"
 
 
 def build_charts(ws, ws_calc, m_last, NC):
@@ -432,7 +452,7 @@ def build_charts(ws, ws_calc, m_last, NC):
     ch2.type = "bar"
     ch2.add_data(Reference(ws_calc, min_col=10, min_row=HR, max_row=HR + 10), titles_from_data=True)
     ch2.set_categories(Reference(ws_calc, min_col=9, min_row=HR + 1, max_row=HR + 10))
-    style_bar(ch2, "Top 10 products")
+    style_bar(ch2, "Top 10 products", "1B7F79", labels=True)
     ch2.x_axis.scaling.orientation = "maxMin"
     ch2.y_axis.crosses = "max"
     ws.add_chart(ch2, "H11")
@@ -441,7 +461,7 @@ def build_charts(ws, ws_calc, m_last, NC):
     ch3.type = "bar"
     ch3.add_data(Reference(ws_calc, min_col=14, min_row=HR, max_row=HR + NC), titles_from_data=True)
     ch3.set_categories(Reference(ws_calc, min_col=13, min_row=HR + 1, max_row=HR + NC))
-    style_bar(ch3, "Top countries outside the UK")
+    style_bar(ch3, "Top countries outside the UK", "8E5BA8", labels=True)
     ch3.x_axis.scaling.orientation = "maxMin"
     ch3.y_axis.crosses = "max"
     ws.add_chart(ch3, "B27")
@@ -452,6 +472,7 @@ def build_charts(ws, ws_calc, m_last, NC):
     ch4.title, ch4.legend, ch4.width, ch4.height = "Orders by month", None, 15.2, 7.4  # type: ignore[assignment]
     ch4.x_axis.delete = False
     ch4.y_axis.delete = False
+    quiet_axes(ch4)
     ch4.series[0].graphicalProperties.line.solidFill = "C55A11"
     ch4.series[0].graphicalProperties.line.width = 28000
     ch4.series[0].smooth = False
