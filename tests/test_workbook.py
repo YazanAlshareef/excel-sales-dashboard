@@ -99,5 +99,5 @@ def test_charts_have_quiet_titles_and_light_gridlines(tmp_path):
         assert len(charts) == 4
         for n in charts:
             xml = z.read(n).decode()
-            assert '<overlay val="0"/>' in xml, n
+            assert re.search(r'<overlay val="0"\s*/>', xml), n
             assert "D9D9D9" in xml, n
