@@ -4,6 +4,10 @@ An Excel workbook that cleans a messy public retail dataset and shows the result
 
 I built it as a portfolio project to practise data cleaning and dashboards in Excel. Every cleaning step is logged in the workbook, so each number on the dashboard can be traced back to the raw rows.
 
+![Overview of the dashboard numbers and charts](screenshots/overview.png)
+
+The picture above is drawn by `scripts/make_overview_image.py` from the same cleaned data (`pip install -r requirements-images.txt`). It is not a screenshot of Excel. The numbers match the Dashboard with every dropdown on All; `tests/test_overview.py` checks that. The real Excel page is below.
+
 ![Dashboard, all data](screenshots/dashboard-all.png)
 
 ## Quick start
@@ -32,6 +36,8 @@ flowchart LR
 The second stage exists because openpyxl cannot write dynamic-array formulas in a way Excel treats as spilling. Desktop Excel can, so a short script drives it.
 
 Filtering on the dashboard follows a chain: a dropdown cell feeds a criteria cell on the Calc sheet (All becomes the wildcard `*`), `SUMIFS` formulas read the criteria, and the charts read the Calc tables.
+
+The charts in `build_workbook.py` now use light grey gridlines, titles that sit above the plot, one colour per chart and value labels on the bar charts. The committed `excel-sales-dashboard.xlsx` and the two Excel screenshots were made before that change. They need the Windows step above to be re-made.
 
 ## Germany filter
 

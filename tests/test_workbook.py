@@ -85,3 +85,19 @@ def test_name_parser():
     assert names_in("=COUNTA(Raw!A:A)-1") == set()
     assert names_in("=COUNTA('Cleaning Log'!A:A)") == set()
     assert names_in("=INDEX($B$6:$B$20,MATCH($B$40,$A$6:$A$20,0))") == set()
+
+
+def test_charts_have_quiet_titles_and_light_gridlines(tmp_path):
+    """Titles must not overlay the plot, and gridlines are light grey (a regression from black lines)."""
+    import zipfile
+    out = tmp_path / "stage1.xlsx"
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_workbook.py"), str(out)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    with zipfile.ZipFile(out) as z:
+        charts = [n for n in z.namelist() if n.startswith("xl/charts/chart")]
+        assert len(charts) == 4
+        for n in charts:
+            xml = z.read(n).decode()
+            assert '<overlay val="0"/>' in xml, n
+            assert "D9D9D9" in xml, n
