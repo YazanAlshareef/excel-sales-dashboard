@@ -86,6 +86,14 @@ def name(wb, n, ref):
     wb.defined_names[n] = DefinedName(n, attr_text=ref)
 
 
+def text_cell(ws, row, col, value):
+    """Write source text so Excel never reads it as a formula (CSV injection guard)."""
+    c = ws.cell(row, col, value)
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@"):
+        c.data_type = "s"
+    return c
+
+
 def header(ws, row, col, labels):
     for j, t in enumerate(labels):
         c = ws.cell(row, col + j, t)
@@ -96,16 +104,16 @@ def build_raw(ws_raw, raw):
     # ---------------------------------------------------------------- Raw (untouched)
     header(ws_raw, 1, 1, COLS8)
     for i, r in enumerate(raw[COLS8].itertuples(index=False), start=2):
-        ws_raw.cell(i, 1, r[0])
-        ws_raw.cell(i, 2, r[1])
+        text_cell(ws_raw, i, 1, r[0])
+        text_cell(ws_raw, i, 2, r[1])
         if not pd.isna(r[2]):
-            ws_raw.cell(i, 3, r[2])
+            text_cell(ws_raw, i, 3, r[2])
         ws_raw.cell(i, 4, int(r[3]))
         ws_raw.cell(i, 5, r[4].to_pydatetime()).number_format = "yyyy-mm-dd hh:mm"
         ws_raw.cell(i, 6, float(r[5]))
         if not pd.isna(r[6]):
             ws_raw.cell(i, 7, float(r[6]))
-        ws_raw.cell(i, 8, r[7])
+        text_cell(ws_raw, i, 8, r[7])
     for col, w in zip("ABCDEFGH", [11, 12, 40, 9, 17, 10, 11, 18]):
         ws_raw.column_dimensions[col].width = w
     ws_raw.freeze_panes = "A2"
@@ -118,14 +126,14 @@ def build_clean(wb, ws_clean, df):
                    "CustomerID", "Country", "RawRow", "Type", "Revenue", "Month", "CustType", "OrderFlag"]
     header(ws_clean, 1, 1, clean_heads)
     for i, r in enumerate(df.itertuples(index=False), start=2):
-        ws_clean.cell(i, 1, r.InvoiceNo)
-        ws_clean.cell(i, 2, r.StockCode)
-        ws_clean.cell(i, 3, r.Description)
+        text_cell(ws_clean, i, 1, r.InvoiceNo)
+        text_cell(ws_clean, i, 2, r.StockCode)
+        text_cell(ws_clean, i, 3, r.Description)
         ws_clean.cell(i, 4, int(r.Quantity))
         ws_clean.cell(i, 5, r.InvoiceDate.to_pydatetime()).number_format = "yyyy-mm-dd hh:mm"
         ws_clean.cell(i, 6, float(r.UnitPrice)).number_format = "0.00"
-        ws_clean.cell(i, 7, r.CustomerID)
-        ws_clean.cell(i, 8, r.Country)
+        text_cell(ws_clean, i, 7, r.CustomerID)
+        text_cell(ws_clean, i, 8, r.Country)
         ws_clean.cell(i, 9, int(r.raw_row))
         ws_clean.cell(i, 10, f'=IF(LEFT(A{i},1)="C","Return","Sale")')
         ws_clean.cell(i, 11, f"=D{i}*F{i}").number_format = MONEY

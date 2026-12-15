@@ -163,3 +163,10 @@ Not verified: LibreOffice, Excel for Mac, Excel for the web, older Excel version
 ## Licence
 
 Code: MIT, see [LICENSE](LICENSE). Data: CC BY 4.0, see above.
+
+## Safety notes
+
+- The workbook is a plain `.xlsx`: no macros, no external links, no connections. A test checks the committed file.
+- Text from the source data is written as text, never as a formula, so a value such as `=1+1` in a Description cannot run when the file is opened.
+- `CustomerID` is the pseudonymous number published with the UCI dataset. No names or contact details are in the data.
+- CI runs `pip-audit` on `requirements.txt` and `requirements-images.txt`.

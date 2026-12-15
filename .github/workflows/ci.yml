@@ -20,3 +20,12 @@ jobs:
       - run: mypy
       - run: python -m pytest -q
       - run: python scripts/build_workbook.py stage1.xlsx
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit==2.9.0
+      - run: pip-audit -r requirements.txt -r requirements-images.txt
