@@ -101,3 +101,28 @@ def test_charts_have_quiet_titles_and_light_gridlines(tmp_path):
             xml = z.read(n).decode()
             assert re.search(r'<overlay val="0"\s*/>', xml), n
             assert "D9D9D9" in xml, n
+
+
+def test_text_cell_never_becomes_formula(tmp_path):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from build_workbook import text_cell
+    from openpyxl import Workbook
+
+    book = Workbook()
+    ws = book.worksheets[0]
+    for i, v in enumerate(["=1+1", "+SUM(A1)", "-2", "@x", "plain"], start=1):
+        text_cell(ws, i, 1, v)
+    assert [ws.cell(i, 1).data_type for i in range(1, 6)] == ["s"] * 5
+    p = tmp_path / "t.xlsx"
+    book.save(p)
+    back = load_workbook(p).worksheets[0]
+    assert back["A1"].value == "=1+1"
+    assert back["A1"].data_type == "s"
+
+
+def test_committed_workbook_has_no_macros_or_external_links():
+    import zipfile
+
+    names = zipfile.ZipFile(ROOT / "excel-sales-dashboard.xlsx").namelist()
+    bad = [n for n in names if re.search(r"vbaProject|externalLink|activeX|connections|embeddings", n)]
+    assert bad == []
